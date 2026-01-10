@@ -13,7 +13,8 @@ const ELEMENTS = {
     errorMessage: document.getElementById('errorMessage'),
     retryBtn: document.getElementById('retryBtn'),
     autoReplaceToggle: document.getElementById('autoReplaceToggle'),
-    openOptions: document.getElementById('openOptions')
+    openOptions: document.getElementById('openOptions'),
+    openHistory: document.getElementById('openHistory')
 };
 
 let currentSettings = {
@@ -68,6 +69,11 @@ function setupEventListeners() {
     ELEMENTS.openOptions.addEventListener('click', () => {
         chrome.runtime.openOptionsPage();
     });
+
+    ELEMENTS.openHistory.addEventListener('click', (e) => {
+        e.preventDefault();
+        chrome.tabs.create({ url: chrome.runtime.getURL('history/history.html') });
+    });
 }
 
 async function loadSettings() {
@@ -111,8 +117,20 @@ async function enhanceText() {
     // Prepare System Prompt
     const systemPrompt = "You are an expert AI editor specializing in text enhancement using GLM models. Improve the following text for clarity, grammar, and style while maintaining the original meaning and intent. Keep the tone professional and engaging. Only output the improved text, no explanations.";
 
+    const startTime = Date.now();
+
     try {
         const enhanced = await callGLMCoding(text, modelId, systemPrompt);
+        const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(1);
+
+        // Save to history
+        await saveHistory({
+            originalText: text,
+            enhancedText: enhanced,
+            model: modelId,
+            timestamp: Date.now(),
+            duration: elapsedTime
+        });
 
         // UI State: Success
         ELEMENTS.enhancedText.textContent = enhanced;
@@ -123,6 +141,9 @@ async function enhanceText() {
         }
 
     } catch (error) {
+        // Log error
+        await logError('POPUP_ERROR', `Model: ${modelId}, Error: ${error.message}`);
+        
         // UI State: Error
         ELEMENTS.errorSection.classList.remove('hidden');
         ELEMENTS.errorMessage.textContent = error.message || 'Failed to enhance text. Please try again.';
@@ -134,6 +155,8 @@ async function enhanceText() {
 
 async function callGLMCoding(text, model, systemPrompt) {
     try {
+        const startTime = Date.now();
+        
         const response = await fetch('https://api.z.ai/api/coding/paas/v4/chat/completions', {
             method: 'POST',
             headers: {
@@ -145,9 +168,14 @@ async function callGLMCoding(text, model, systemPrompt) {
                 messages: [
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: text }
-                ]
+                ],
+                max_tokens: 2048,
+                temperature: 0.7
             })
         });
+
+        const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(1);
+        console.log(`GLM API call completed in ${elapsedTime}s`);
 
         if (!response.ok) {
             const err = await response.json();
@@ -165,6 +193,32 @@ async function callGLMCoding(text, model, systemPrompt) {
         console.error(`GLM API error:`, e);
         throw e;
     }
+}
+
+// History management
+async function saveHistory(entry) {
+    const result = await chrome.storage.local.get(['history']);
+    const history = result.history || [];
+    history.unshift(entry);
+    if (history.length > 100) {
+        history.pop();
+    }
+    await chrome.storage.local.set({ history });
+}
+
+// Error logging
+async function logError(type, message) {
+    const result = await chrome.storage.local.get(['errorLogs']);
+    const logs = result.errorLogs || [];
+    logs.unshift({
+        type,
+        message,
+        timestamp: Date.now()
+    });
+    if (logs.length > 50) {
+        logs.pop();
+    }
+    await chrome.storage.local.set({ errorLogs: logs });
 }
 
 function showToast(message, type = 'success') {

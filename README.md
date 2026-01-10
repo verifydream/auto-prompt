@@ -22,10 +22,13 @@
 ## ✨ Features
 
 - **One-Click Enhancement** — Select any text, right-click, and instantly improve it with GLM AI
-- **Multiple GLM Models** — Access GLM-4-Plus, GLM-4.6V, and GLM-4.5 from Zhipu AI
+- **Multiple GLM Models** — Access GLM-4.6 (fastest), GLM-4.7 (most capable), and GLM-4.5 (balanced)
 - **Professional Text Enhancement** — Specially optimized system prompts for GLM models
 - **Flexible Workflow** — Choose between popup mode or direct text replacement
 - **GLM Coding Plan Integration** — Requires GLM Coding Plan subscription from z.ai
+- **Enhancement History** — Automatically saves all enhancements with original text, enhanced text, model used, and duration
+- **Error Logging** — Automatically logs all errors and failures for debugging
+- **Fast Response** — Optimized for speed with max_tokens limit and appropriate temperature settings
 
 ## 📦 Installation
 
@@ -59,6 +62,14 @@
 4. Choose your preferred GLM model
 5. Click **Enhance** and get your improved text
 
+### Viewing History & Logs
+
+Click **"📝 History"** in the popup footer or go to the options page to view:
+- **Enhancement History**: All your text enhancements with original text, enhanced text, model, and duration
+- **Error Logs**: All errors and failures that occurred during enhancement
+
+You can clear history and logs from the History page.
+
 ### Quick Mode (No Popup)
 
 Enable "Direct Replace" in settings to skip the popup — your text will be enhanced and replaced automatically!
@@ -70,19 +81,28 @@ Access settings by clicking the extension icon or going to the Options page:
 | Setting | Description |
 |---------|-------------|
 | **API Key** | GLM Coding Plan API Key (required) |
-| **Default Model** | Choose your preferred GLM model |
+| **Default Model** | Choose your preferred GLM model (GLM-4.6 recommended for speed) |
 | **Show Popup** | Toggle between popup mode and direct replacement |
 | **Enabled Models** | Select which GLM models are available |
+
+### History Management
+
+- **Auto-save**: All enhancements are automatically saved
+- **Max 100 entries**: History keeps the last 100 enhancements
+- **Max 50 logs**: Error logs keep the last 50 errors
+- **Manual clearing**: You can clear history and logs anytime from the History page
 
 ## 🤖 Supported Models
 
 All models require [GLM Coding Plan](https://z.ai/subscribe) subscription:
 
-| Model | Context | Features |
-|-------|---------|----------|
-| GLM-4-Plus | 200K+ | Most capable, best for complex tasks |
-| GLM-4.6V | 128K | Vision model with multimodal capabilities |
-| GLM-4.5 | 128K | Balanced performance, good for most tasks |
+| Model | Context | Features | Speed |
+|-------|---------|----------|--------|
+| GLM-4.6 | 200K | Fastest response, recommended for text enhancement | ⚡⚡⚡ |
+| GLM-4.7 | 200K | Most capable, best for complex tasks | ⚡⚡ |
+| GLM-4.5 | 128K | Balanced performance, good for most tasks | ⚡⚡⚡ |
+
+**Note**: GLM-4.6 is set as default for fastest response times.
 
 ## 🔒 Privacy
 

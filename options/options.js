@@ -1,9 +1,9 @@
 
 // GLM Coding Plan models
 const GLM_MODELS = [
-    { id: 'glm-4-plus', name: 'GLM-4-Plus' },
-    { id: 'glm-4.6v', name: 'GLM-4.6V' },
-    { id: 'glm-4.5', name: 'GLM-4.5' }
+    { id: 'glm-4.6', name: 'GLM-4.6 (Fastest)' },
+    { id: 'glm-4.7', name: 'GLM-4.7 (Most Capable)' },
+    { id: 'glm-4.5', name: 'GLM-4.5 (Balanced)' }
 ];
 
 const ACTUAL_MODELS = GLM_MODELS;
@@ -18,7 +18,7 @@ function loadSettings() {
         document.getElementById('apiKey').value = result.apiKey || '';
         document.getElementById('showPopup').checked = result.showPopup !== false;
         
-        renderDefaultModelSelect(result.selectedModel || 'glm-4-plus');
+        renderDefaultModelSelect(result.selectedModel || 'glm-4.6');
         renderModelList(result.enabledModels || ACTUAL_MODELS.map(m => m.id));
     });
 }

@@ -32,5 +32,11 @@
         },
         "default_title": "Auto Prompt Settings"
     },
-    "options_page": "options/options.html"
+    "options_page": "options/options.html",
+    "permissions": [
+        "contextMenus",
+        "storage",
+        "activeTab",
+        "scripting"
+    ]
 }
