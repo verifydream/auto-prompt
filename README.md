@@ -2,10 +2,10 @@
   <img src="icons/icon-128.png" alt="Auto Prompt Logo" width="128" height="128">
 </p>
 
-<h1 align="center">Auto Prompt</h1>
+ <h1 align="center">Auto Prompt</h1>
 
 <p align="center">
-  <strong>AI-Powered Text Enhancement for Chrome</strong>
+  <strong>GLM AI-Powered Text Enhancement for Chrome</strong>
 </p>
 
 <p align="center">
@@ -21,13 +21,18 @@
 
 ## ✨ Features
 
-- **One-Click Enhancement** — Select any text, right-click, and instantly improve it with AI
-- **Multiple Free AI Models** — Access 10+ free models from OpenRouter
-- **Smart Auto Mode** — Automatically selects the best available model with fallback support
+- **One-Click Enhancement** — Select any text, right-click, and instantly improve it with GLM AI
+- **Multiple GLM Models** — Access GLM-4-Plus, GLM-4.6V, and GLM-4.5 from Zhipu AI
+- **Professional Text Enhancement** — Specially optimized system prompts for GLM models
 - **Flexible Workflow** — Choose between popup mode or direct text replacement
-- **No API Key Required** — Works out of the box with free models (optional API key for higher limits)
+- **GLM Coding Plan Integration** — Requires GLM Coding Plan subscription from z.ai
 
 ## 📦 Installation
+
+### Prerequisites
+
+1. Subscribe to [GLM Coding Plan](https://z.ai/subscribe) on z.ai
+2. Get your API key from [API Keys](https://z.ai/manage-apikey/apikey-list) page
 
 ### From Source (Developer Mode)
 
@@ -42,14 +47,16 @@
 
 4. Click **Load unpacked** and select the cloned folder
 
-5. The extension is now ready to use!
+5. Click the extension icon and paste your GLM Coding Plan API key in settings
+
+6. The extension is now ready to use!
 
 ## 🚀 Usage
 
 1. **Select text** on any webpage
 2. **Right-click** to open the context menu
 3. Click **"✨ Auto Prompt - Enhance Text"**
-4. Choose your preferred AI model (or use Auto)
+4. Choose your preferred GLM model
 5. Click **Enhance** and get your improved text
 
 ### Quick Mode (No Popup)
@@ -62,33 +69,24 @@ Access settings by clicking the extension icon or going to the Options page:
 
 | Setting | Description |
 |---------|-------------|
-| **API Key** | Optional OpenRouter API key for higher rate limits |
-| **Default Model** | Choose your preferred AI model or use Auto |
+| **API Key** | GLM Coding Plan API Key (required) |
+| **Default Model** | Choose your preferred GLM model |
 | **Show Popup** | Toggle between popup mode and direct replacement |
-| **Enabled Models** | Select which models are available for auto-fallback |
+| **Enabled Models** | Select which GLM models are available |
 
 ## 🤖 Supported Models
 
-All models are **free** via [OpenRouter](https://openrouter.ai):
+All models require [GLM Coding Plan](https://z.ai/subscribe) subscription:
 
-| Model | Provider |
-|-------|----------|
-| Devstral | Mistral AI |
-| Qwen 3 Coder | Alibaba |
-| GLM 4.5 Air | Zhipu AI |
-| DeepSeek R1 | DeepSeek |
-| Gemini 2.0 Flash | Google |
-| MiMo V2 Flash | Xiaomi |
-| GPT OSS 120B | OpenAI |
-| Mistral 7B Instruct | Mistral AI |
-| GPT OSS 20B | OpenAI |
-| Qwen 3 4B | Alibaba |
-
-> **Auto Mode**: Automatically tries models in order until one succeeds. Perfect for handling rate limits and outages.
+| Model | Context | Features |
+|-------|---------|----------|
+| GLM-4-Plus | 200K+ | Most capable, best for complex tasks |
+| GLM-4.6V | 128K | Vision model with multimodal capabilities |
+| GLM-4.5 | 128K | Balanced performance, good for most tasks |
 
 ## 🔒 Privacy
 
-- Your text is sent directly to OpenRouter's API
+- Your text is sent directly to Zhipu AI's GLM API
 - No data is stored on external servers
 - All settings are saved locally in Chrome storage
 

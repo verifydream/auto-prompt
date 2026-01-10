@@ -1,22 +1,12 @@
 
-// Free models from background (will fetch dynamically or use shared constant if I could import, but separate contexts)
-// Duplicating for simplicity in options
-const FREE_MODELS = [
-    { id: 'auto', name: '🔄 Auto (Best Available)' },
-    { id: 'mistralai/devstral-2512:free', name: 'Mistral Devstral' },
-    { id: 'qwen/qwen3-coder:free', name: 'Qwen 3 Coder' },
-    { id: 'z-ai/glm-4.5-air:free', name: 'GLM 4.5 Air' },
-    { id: 'deepseek/deepseek-r1-0528:free', name: 'DeepSeek R1' },
-    { id: 'google/gemini-2.0-flash-exp:free', name: 'Google Gemini 2.0 Flash' },
-    { id: 'xiaomi/mimo-v2-flash:free', name: 'Xiaomi MiMo V2 Flash' },
-    { id: 'openai/gpt-oss-120b:free', name: 'GPT OSS 120B' },
-    { id: 'mistralai/mistral-7b-instruct:free', name: 'Mistral 7B Instruct' },
-    { id: 'openai/gpt-oss-20b:free', name: 'GPT OSS 20B' },
-    { id: 'qwen/qwen3-4b:free', name: 'Qwen 3 4B' }
+// GLM Coding Plan models
+const GLM_MODELS = [
+    { id: 'glm-4-plus', name: 'GLM-4-Plus' },
+    { id: 'glm-4.6v', name: 'GLM-4.6V' },
+    { id: 'glm-4.5', name: 'GLM-4.5' }
 ];
 
-// Get actual models (exclude 'auto' for checkboxes)
-const ACTUAL_MODELS = FREE_MODELS.filter(m => m.id !== 'auto');
+const ACTUAL_MODELS = GLM_MODELS;
 
 document.addEventListener('DOMContentLoaded', () => {
     loadSettings();
@@ -26,16 +16,16 @@ document.addEventListener('DOMContentLoaded', () => {
 function loadSettings() {
     chrome.storage.sync.get(['apiKey', 'enabledModels', 'selectedModel', 'showPopup'], (result) => {
         document.getElementById('apiKey').value = result.apiKey || '';
-        document.getElementById('showPopup').checked = result.showPopup !== false; // Default true
+        document.getElementById('showPopup').checked = result.showPopup !== false;
         
-        renderDefaultModelSelect(result.selectedModel || 'auto');
+        renderDefaultModelSelect(result.selectedModel || 'glm-4-plus');
         renderModelList(result.enabledModels || ACTUAL_MODELS.map(m => m.id));
     });
 }
 
 function renderDefaultModelSelect(selectedModel) {
     const select = document.getElementById('defaultModel');
-    select.innerHTML = FREE_MODELS.map(model => `
+    select.innerHTML = GLM_MODELS.map(model => `
         <option value="${model.id}" ${selectedModel === model.id ? 'selected' : ''}>${model.name}</option>
     `).join('');
 }

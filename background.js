@@ -1,23 +1,14 @@
 // Auto Prompt - Background Service Worker
 // Handles context menu creation and communication
 
-// Free models from OpenRouter (in priority order for auto mode)
-const FREE_MODELS = [
-  { id: 'auto', name: '🔄 Auto (Best Available)' },
-  { id: 'mistralai/devstral-2512:free', name: 'Mistral Devstral' },
-  { id: 'qwen/qwen3-coder:free', name: 'Qwen 3 Coder' },
-  { id: 'z-ai/glm-4.5-air:free', name: 'GLM 4.5 Air' },
-  { id: 'deepseek/deepseek-r1-0528:free', name: 'DeepSeek R1' },
-  { id: 'google/gemini-2.0-flash-exp:free', name: 'Google Gemini 2.0 Flash' },
-  { id: 'xiaomi/mimo-v2-flash:free', name: 'Xiaomi MiMo V2 Flash' },
-  { id: 'openai/gpt-oss-120b:free', name: 'GPT OSS 120B' },
-  { id: 'mistralai/mistral-7b-instruct:free', name: 'Mistral 7B Instruct' },
-  { id: 'openai/gpt-oss-20b:free', name: 'GPT OSS 20B' },
-  { id: 'qwen/qwen3-4b:free', name: 'Qwen 3 4B' }
+// GLM Coding Plan models
+const GLM_MODELS = [
+  { id: 'glm-4-plus', name: 'GLM-4-Plus' },
+  { id: 'glm-4.6v', name: 'GLM-4.6V' },
+  { id: 'glm-4.5', name: 'GLM-4.5' }
 ];
 
-// Get actual models (exclude 'auto' for API calls)
-const ACTUAL_MODELS = FREE_MODELS.filter(m => m.id !== 'auto');
+const ACTUAL_MODELS = GLM_MODELS;
 
 // Store selected text globally
 let selectedText = '';
@@ -38,8 +29,8 @@ chrome.runtime.onInstalled.addListener(() => {
         enabledModels: ACTUAL_MODELS.map(m => m.id),
         autoReplace: false,
         apiKey: '',
-        selectedModel: 'auto', // Default to auto
-        showPopup: true // Default show popup
+        selectedModel: 'glm-4-plus',
+        showPopup: true
       });
     }
   });
@@ -72,74 +63,59 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 
 // Direct enhance and replace (no popup mode)
 async function directEnhanceAndReplace(text, tabId, settings) {
-  const modelId = settings.selectedModel || 'auto';
-  const enabledModels = settings.enabledModels || ACTUAL_MODELS.map(m => m.id);
+  const modelId = settings.selectedModel || 'glm-4-plus';
   const apiKey = settings.apiKey || '';
   
-  // Determine which models to try
-  let modelsToTry = [];
-  if (modelId === 'auto') {
-    modelsToTry = enabledModels;
-  } else {
-    modelsToTry = [modelId, ...enabledModels.filter(m => m !== modelId)];
-  }
-  
-  const systemPrompt = "You are an expert AI editor. Improve the following text for clarity, grammar, and style. Keep the tone professional but engaging. Only output the improved text, no explanations.";
+  const systemPrompt = "You are an expert AI editor specializing in text enhancement using GLM models. Improve the following text for clarity, grammar, and style while maintaining the original meaning and intent. Keep the tone professional and engaging. Only output the improved text, no explanations.";
   
   // Show loading notification
   await showNotification(tabId, 'loading', '⏳ Enhancing text...');
   
-  for (const currentModel of modelsToTry) {
-    try {
-      if (!currentModel || currentModel === 'auto') continue;
+  try {
+    const response = await fetch('https://api.z.ai/api/coding/paas/v4/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model: modelId,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: text }
+        ]
+      })
+    });
+    
+    if (!response.ok) {
+      const err = await response.json();
+      console.error(`GLM API error:`, err);
+      await showNotification(tabId, 'error', '❌ Failed to enhance text');
+      return;
+    }
+    
+    const data = await response.json();
+    if (data.choices && data.choices[0] && data.choices[0].message) {
+      const enhancedText = data.choices[0].message.content;
       
-      const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`,
-          'HTTP-Referer': 'https://github.com/ide-antigravity/auto-prompt',
-          'X-Title': 'Auto Prompt Extension'
+      await chrome.scripting.executeScript({
+        target: { tabId: tabId },
+        func: (newText) => {
+          const selection = window.getSelection();
+          if (selection.rangeCount > 0) {
+            const range = selection.getRangeAt(0);
+            range.deleteContents();
+            range.insertNode(document.createTextNode(newText));
+          }
         },
-        body: JSON.stringify({
-          model: currentModel,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: text }
-          ]
-        })
+        args: [enhancedText]
       });
       
-      if (!response.ok) {
-        const err = await response.json();
-        console.warn(`Model ${currentModel} failed:`, err);
-        continue;
-      }
-      
-      const data = await response.json();
-      if (data.choices && data.choices[0] && data.choices[0].message) {
-        const enhancedText = data.choices[0].message.content;
-        
-        // Replace text in page
-        await chrome.scripting.executeScript({
-          target: { tabId: tabId },
-          func: (newText) => {
-            const selection = window.getSelection();
-            if (selection.rangeCount > 0) {
-              const range = selection.getRangeAt(0);
-              range.deleteContents();
-              range.insertNode(document.createTextNode(newText));
-            }
-          },
-          args: [enhancedText]
-        });
-        
-        await showNotification(tabId, 'success', '✅ Text enhanced!');
-        return;
-      }
-    } catch (e) {
-      console.warn(`Model ${currentModel} error:`, e);
+      await showNotification(tabId, 'success', '✅ Text enhanced!');
+      return;
     }
+  } catch (e) {
+    console.error(`GLM API error:`, e);
   }
   
   await showNotification(tabId, 'error', '❌ Failed to enhance text');
@@ -207,11 +183,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
     sendResponse({ success: true });
   } else if (message.action === 'getModels') {
-    sendResponse({ models: FREE_MODELS, actualModels: ACTUAL_MODELS });
+    sendResponse({ models: GLM_MODELS, actualModels: ACTUAL_MODELS });
   }
   return true;
 });
 
 // Export for popup access
-self.FREE_MODELS = FREE_MODELS;
+self.GLM_MODELS = GLM_MODELS;
 self.ACTUAL_MODELS = ACTUAL_MODELS;

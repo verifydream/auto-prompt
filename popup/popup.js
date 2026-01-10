@@ -109,10 +109,10 @@ async function enhanceText() {
     const modelId = ELEMENTS.modelSelect.value;
 
     // Prepare System Prompt
-    const systemPrompt = "You are an expert AI editor. Improve the following text for clarity, grammar, and style. Keep the tone professional but engaging. Only output the improved text, no explanations.";
+    const systemPrompt = "You are an expert AI editor specializing in text enhancement using GLM models. Improve the following text for clarity, grammar, and style while maintaining the original meaning and intent. Keep the tone professional and engaging. Only output the improved text, no explanations.";
 
     try {
-        const enhanced = await callOpenRouter(text, modelId, systemPrompt);
+        const enhanced = await callGLMCoding(text, modelId, systemPrompt);
 
         // UI State: Success
         ELEMENTS.enhancedText.textContent = enhanced;
@@ -132,56 +132,39 @@ async function enhanceText() {
     }
 }
 
-async function callOpenRouter(text, model, systemPrompt) {
-    // Determine which models to try
-    let modelsToTry = [];
-    
-    if (model === 'auto') {
-        // Auto mode: try all enabled models in order
-        modelsToTry = currentSettings.enabledModels || [];
-    } else {
-        // Specific model selected: try it first, then fallback to others
-        modelsToTry = [model, ...(currentSettings.enabledModels || []).filter(m => m !== model)];
-    }
+async function callGLMCoding(text, model, systemPrompt) {
+    try {
+        const response = await fetch('https://api.z.ai/api/coding/paas/v4/chat/completions', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${currentSettings.apiKey}`
+            },
+            body: JSON.stringify({
+                model: model,
+                messages: [
+                    { role: 'system', content: systemPrompt },
+                    { role: 'user', content: text }
+                ]
+            })
+        });
 
-    for (const currentModel of modelsToTry) {
-        try {
-            if (!currentModel || currentModel === 'auto') continue;
-
-            const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${currentSettings.apiKey}`,
-                    'HTTP-Referer': 'https://github.com/ide-antigravity/auto-prompt',
-                    'X-Title': 'Auto Prompt Extension'
-                },
-                body: JSON.stringify({
-                    model: currentModel,
-                    messages: [
-                        { role: 'system', content: systemPrompt },
-                        { role: 'user', content: text }
-                    ]
-                })
-            });
-
-            if (!response.ok) {
-                const err = await response.json();
-                console.warn(`Model ${currentModel} failed:`, err);
-                continue; // Try next model
-            }
-
-            const data = await response.json();
-            if (data.choices && data.choices[0] && data.choices[0].message) {
-                return data.choices[0].message.content;
-            }
-
-        } catch (e) {
-            console.warn(`Model ${currentModel} failed:`, e);
-            // Continue to next model if available
+        if (!response.ok) {
+            const err = await response.json();
+            console.error(`GLM API error:`, err);
+            throw new Error(err.error?.message || 'Failed to enhance text. Please check your API key and try again.');
         }
+
+        const data = await response.json();
+        if (data.choices && data.choices[0] && data.choices[0].message) {
+            return data.choices[0].message.content;
+        }
+
+        throw new Error('Invalid response from GLM API');
+    } catch (e) {
+        console.error(`GLM API error:`, e);
+        throw e;
     }
-    throw new Error('All models failed to respond. Please try again later.');
 }
 
 function showToast(message, type = 'success') {
